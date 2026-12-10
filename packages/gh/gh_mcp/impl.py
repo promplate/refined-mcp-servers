@@ -44,7 +44,7 @@ def process:
 
 
 @mcp.tool(title="GitHub GraphQL")
-async def github_graphql(query: str, jq: str = DEFAULT_JQ):
+async def github_graphql(query: str, jq: str = DEFAULT_JQ, variables: dict[str, object] | None = None):
     """
     Execute GitHub GraphQL queries and mutations like the gh CLI. Preferred over raw CLI calls or any other tools to interact with GitHub.
     When user uses any terms like find / search / read / browse / explore / research / investigate / analyze and if it may be related to a GitHub project, you should use this tool instead of any other tools or raw API / CLI calls.
@@ -56,7 +56,8 @@ async def github_graphql(query: str, jq: str = DEFAULT_JQ):
     Before writing complex queries / mutations or when encountering errors, use introspection to understand available fields and types.
 
     Send one GraphQL operation per call. Combine related fields in that operation, using aliases when you need the same field with different arguments.
-    Put argument values directly in the query as GraphQL literals. For separate variable bindings, pass a JSON body with query and variables to gh api graphql --input -.
+    Prefer inline literals for one-off values. In programmatic calls (e.g. Code Mode), use `variables` to bind values from loops, prior tool results, or shared constants to a fixed query.
+    Use variable names without the `$` prefix as keys.
 
     Use fragments, nested fields for efficiency.
 
@@ -133,7 +134,10 @@ async def github_graphql(query: str, jq: str = DEFAULT_JQ):
     if jq:
         cmd.extend(["--jq", jq])
 
-    ret = await run_subprocess(cmd, input=dumps({"query": query}, ensure_ascii=False).encode(), env=_get_env())
+    payload: dict[str, object] = {"query": query}
+    if variables is not None:
+        payload["variables"] = variables
+    ret = await run_subprocess(cmd, input=dumps(payload, ensure_ascii=False).encode(), env=_get_env())
 
     result = ret.stdout.strip() or ret.stderr.strip() or ""
 
