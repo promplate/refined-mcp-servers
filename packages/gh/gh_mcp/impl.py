@@ -55,7 +55,8 @@ async def github_graphql(query: str, jq: str = DEFAULT_JQ):
 
     Before writing complex queries / mutations or when encountering errors, use introspection to understand available fields and types.
 
-    Combine operations (including introspection operations) into one call. On errors, introspect and rebuild step-by-step.
+    Send one GraphQL operation per call. Combine related fields in that operation, using aliases when you need the same field with different arguments.
+    Put argument values directly in the query as GraphQL literals. For separate variable bindings, pass a JSON body with query and variables to gh api graphql --input -.
 
     Use fragments, nested fields for efficiency.
 
